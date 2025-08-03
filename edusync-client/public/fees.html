@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fee Management – EduSync</title>
+  <style>
+    table {
+      border-collapse: collapse;
+      width: 90%;
+      margin: auto;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+    button {
+      padding: 5px 10px;
+      background: teal;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: darkslategray;
+    }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;">Fee Balances</h2>
+  <table id="feeTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Admission No.</th>
+        <th>Class</th>
+        <th>Phone</th>
+        <th>Balance (KES)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const token = localStorage.getItem('token'); // Ensure token is stored at login
+
+    async function fetchStudents() {
+      try {
+        const res = await fetch('/students', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        const tableBody = document.querySelector('#feeTable tbody');
+        tableBody.innerHTML = '';
+
+        data.forEach(student => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${student.fullName}</td>
+            <td>${student.admissionNumber}</td>
+            <td>${student.className}</td>
+            <td>${student.parentPhone || 'N/A'}</td>
+            <td style="color: ${student.feeBalance > 0 ? 'red' : 'green'};">
+              ${student.feeBalance || 0}
+            </td>
+            <td>
+              <button onclick="sendReminder('${student.parentPhone}', ${student.feeBalance}, '${student.fullName}')">
+                Send Reminder
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+
+      } catch (err) {
+        console.error('Error fetching students:', err);
+        alert('Failed to load students');
+      }
+    }
+
+    async function sendReminder(phone, balance, name) {
+      if (!phone || balance <= 0) {
+        return alert('Phone number missing or balance is cleared.');
+      }
+
+      if (!confirm(`Send fee reminder to ${name}?`)) return;
+
+      try {
+        const res = await fetch('/api/send-sms', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            phone: phone,
+            message: `Dear Parent, kindly clear the balance of KES ${balance} for ${name}. Thank you. – EduSync`
+          })
+        });
+
+        const result = await res.json();
+        alert(result.message || 'Reminder sent!');
+      } catch (err) {
+        console.error('SMS error:', err);
+        alert('Failed to send SMS.');
+      }
+    }
+
+    // Load table when page loads
+    fetchStudents();
+  </script>
+</body>
+</html>

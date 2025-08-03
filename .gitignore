@@ -1,0 +1,19 @@
+# Ignore node modules
+node_modules/
+
+# Ignore environment variables
+.env
+
+# Ignore logs
+*.log
+
+# Ignore OS junk files
+.DS_Store
+Thumbs.db
+
+# Ignore lock files (optional)
+package-lock.json
+
+# Optional: ignore build or dist folders
+dist/
+build/

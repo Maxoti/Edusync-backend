@@ -1,0 +1,31 @@
+// routes/teacherAuth.js
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const Teacher = require('../models/teacher');
+const router = express.Router();
+
+router.post('/login', async (req, res) => {
+  const { username, password } = req.body;
+
+  const teacher = await Teacher.findOne({ username });
+  if (!teacher || !(await teacher.matchPassword(password))) {
+    return res.status(401).json({ message: 'Invalid credentials' });
+  }
+
+  const token = jwt.sign(
+    { teacherId: teacher._id, assignedClass: teacher.assignedClass },
+    process.env.JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+
+  res.json({
+    token,
+    teacher: {
+      id: teacher._id,
+      fullName: teacher.fullName,
+      assignedClass: teacher.assignedClass
+    }
+  });
+});
+
+module.exports = router;

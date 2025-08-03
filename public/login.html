@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EduSync Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background: lightblue;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+      width: 300px;
+    }
+
+    .login-box h2 {
+      text-align: center;
+    }
+
+    .login-box input, .login-box button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    #message {
+      margin-top: 10px;
+      text-align: center;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <h2>EduSync Login</h2>
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+    <p id="message"></p>
+  </div>
+
+  <script>
+    async function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const messageBox = document.getElementById("message");
+      const button = document.querySelector("button");
+
+      if (!username || !password) {
+        messageBox.textContent = "Please enter both username and password.";
+        return;
+      }
+
+      button.disabled = true;
+      messageBox.style.color = "black";
+      messageBox.textContent = "Logging in...";
+
+      try {
+        const response = await axios.post("http://localhost:5000/auth/login", {
+          username,
+          password
+        });
+
+        // Save JWT to localStorage
+        localStorage.setItem("token", response.data.token);
+
+        messageBox.style.color = "green";
+        messageBox.textContent = "Login successful! Redirecting...";
+        
+        // Optional: redirect to student dashboard or main panel
+        setTimeout(() => {
+          window.location.href = "student.html";
+        }, 1000);
+
+      } catch (error) {
+        messageBox.style.color = "red";
+        if (error.response) {
+          messageBox.textContent = error.response.data.message || "Login failed.";
+        } else {
+          messageBox.textContent = "Error connecting to server.";
+        }
+      } finally {
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
